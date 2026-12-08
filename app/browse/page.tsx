@@ -395,6 +395,7 @@ export default function BrowsePage() {
           [
             recipe.title,
             recipe.source.author,
+            recipe.source.publication,
             recipe.source.type,
             recipe.summary,
             recipe.personal.privateNotes,
