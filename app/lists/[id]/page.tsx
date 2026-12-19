@@ -69,7 +69,9 @@ function ListDetail() {
     () =>
       SHOPPING_CATEGORIES.map((category) => ({
         category,
-        items: items.filter((item) => getShoppingCategory(item.text) === category),
+        items: items
+          .filter((item) => getShoppingCategory(item.text) === category)
+          .sort((a, b) => Number(a.checked) - Number(b.checked)),
       })).filter((group) => group.items.length > 0),
     [items],
   );
