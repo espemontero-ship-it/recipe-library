@@ -311,6 +311,9 @@ export default function RecipePage() {
               {recipe.yield.servingsDisplay && (
                 <span><Users aria-hidden="true" size={17} />{recipe.yield.servingsDisplay}</span>
               )}
+              {recipe.classification.tags.includes("under 20 min") && (
+                <span><Clock3 aria-hidden="true" size={17} />Under 20 min</span>
+              )}
             </div>
           </div>
         </header>

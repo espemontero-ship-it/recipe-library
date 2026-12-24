@@ -3,6 +3,7 @@
 import { ingredientDisplayLine } from "@/lib/ingredientParser";
 import {
   CalendarPlus,
+  Clock,
   Grid2X2,
   Heart,
   List,
@@ -37,6 +38,9 @@ import styles from "./browse.module.css";
 type FacetKey = "ingredients" | "method" | "type" | "cuisine";
 
 type PersonalFilter = "favorite" | "planning";
+
+// Stored (lower-case) tag that marks recipes ready in 20 minutes or less.
+const QUICK_TAG = "under 20 min";
 type RatingFilter = "all" | "5" | "4plus";
 type SortValue = "title-asc" | "title-desc" | "newest" | "rating-desc";
 type ViewValue = "grid" | "list";
@@ -227,6 +231,7 @@ export default function BrowsePage() {
   const [macroFilters, setMacroFilters] = useState<Record<MacroKey, MacroRange>>(EMPTY_MACRO_FILTERS);
   const [personalFilters, setPersonalFilters] = useState<PersonalFilter[]>([]);
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
+  const [quickOnly, setQuickOnly] = useState(false);
   const [sort, setSort] = useState<SortValue>("title-asc");
   const [view, setView] = useState<ViewValue>("list");
   const [planningMode, setPlanningMode] = useState(false);
@@ -381,9 +386,12 @@ export default function BrowsePage() {
     () =>
       Object.values(filters).reduce(
         (total, selectedValues) => total + selectedValues.length,
-        personalFilters.length + (ratingFilter === "all" ? 0 : 1) + activeMacroFilterCount,
+        personalFilters.length +
+          (ratingFilter === "all" ? 0 : 1) +
+          (quickOnly ? 1 : 0) +
+          activeMacroFilterCount,
       ),
-    [activeMacroFilterCount, filters, personalFilters, ratingFilter],
+    [activeMacroFilterCount, filters, personalFilters, quickOnly, ratingFilter],
   );
 
   const filtered = useMemo(() => {
@@ -468,6 +476,8 @@ export default function BrowsePage() {
         return false;
       }
 
+      if (quickOnly && !recipe.classification.tags.includes(QUICK_TAG)) return false;
+
       const rating = recipe.personal.rating;
       if (ratingFilter === "5" && rating !== 5) return false;
       if (ratingFilter === "4plus" && (rating ?? 0) < 4) return false;
@@ -502,6 +512,7 @@ export default function BrowsePage() {
     planningMode,
     planningQuickView,
     query,
+    quickOnly,
     ratingFilter,
     sort,
   ]);
@@ -539,6 +550,7 @@ export default function BrowsePage() {
     setMacroFilters(EMPTY_MACRO_FILTERS);
     setPersonalFilters([]);
     setRatingFilter("all");
+    setQuickOnly(false);
     setQuery("");
   }
 
@@ -841,6 +853,21 @@ export default function BrowsePage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div className={styles.filterGroup}>
+            <p className={styles.filterGroupLabel}>Time</p>
+            <div className={styles.chipRow}>
+              <button
+                aria-pressed={quickOnly}
+                className={`${styles.chip} ${quickOnly ? styles.chipActive : ""}`}
+                onClick={() => setQuickOnly((current) => !current)}
+                type="button"
+              >
+                <Clock aria-hidden="true" size={14} />
+                Under 20 min
+              </button>
             </div>
           </div>
 
