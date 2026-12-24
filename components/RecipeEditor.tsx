@@ -606,6 +606,21 @@ export function RecipeEditor({
                   />
                 </div>
               ))}
+              <label className={styles.quickCheck}>
+                <input
+                  checked={recipe.classification.tags.includes("under 20 min")}
+                  onChange={(event) =>
+                    patch("classification", {
+                      ...recipe.classification,
+                      tags: event.target.checked
+                        ? [...recipe.classification.tags, "under 20 min"]
+                        : recipe.classification.tags.filter((tag) => tag !== "under 20 min"),
+                    })
+                  }
+                  type="checkbox"
+                />
+                Under 20 min
+              </label>
             </div>
           </div>
         </section>

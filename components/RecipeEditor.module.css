@@ -659,3 +659,14 @@
     align-items: stretch;
   }
 }
+
+.quickCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--text, inherit);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
