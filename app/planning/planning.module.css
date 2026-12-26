@@ -31,14 +31,6 @@
   color: var(--ink);
 }
 
-.intro {
-  max-width: 560px;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
 .browseLink {
   display: inline-flex;
   min-height: 42px;
@@ -196,6 +188,7 @@
   .bulkTray button {
     width: 100%;
   }
+
 }
 
 .summary {
@@ -237,11 +230,6 @@
   min-width: 0;
   border: 1px dashed transparent;
   transition: border-color 120ms ease, background-color 120ms ease;
-}
-
-.weekSectionDragOver {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .weekHeader {
@@ -343,14 +331,6 @@
   text-align: center;
 }
 
-.planCard[draggable="true"] {
-  cursor: grab;
-}
-
-.planCardDragging {
-  opacity: 0.4;
-}
-
 .planListGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -362,12 +342,14 @@
   .planListGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
 }
 
 @media (max-width: 700px) {
   .planListGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 }
 
 .planCardCompact {
@@ -380,22 +362,6 @@
 }
 
 .planCardCompact[draggable="true"] {
-  cursor: grab;
-}
-
-.compactGrip {
-  position: absolute;
-  z-index: 4;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 1px solid #ffffff;
-  border-radius: 50%;
-  background: rgba(23, 25, 21, 0.55);
-  color: white;
   cursor: grab;
 }
 
@@ -563,7 +529,6 @@ a.compactImage {
   margin: 0;
 }
 
-.planCardCompact .servingsPanel,
 .planCardCompact .planningPanel {
   margin-top: 5px;
   border-top: 1px solid var(--line);
@@ -624,34 +589,6 @@ a.compactImage {
   min-width: 0;
 }
 
-.planCard {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px 140px minmax(220px, 1.3fr) minmax(220px, 0.8fr) minmax(220px, 0.8fr);
-  align-items: stretch;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  background: var(--background);
-}
-
-.order {
-  display: grid;
-  place-items: center;
-  border-right: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.recipeImage {
-  min-height: 150px;
-  border-right: 1px solid var(--line);
-  background-position: center;
-  background-size: cover;
-}
-
 .recipeImageEmpty {
   display: grid;
   place-items: center;
@@ -659,18 +596,9 @@ a.compactImage {
   color: var(--muted);
 }
 
-.recipeCopy,
-.servingsPanel,
 .planningPanel {
   padding: 18px 20px;
   border-right: 1px solid var(--line);
-}
-
-.recipeCopy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
 }
 
 .source {
@@ -685,42 +613,17 @@ a.compactImage {
   white-space: nowrap;
 }
 
-.recipeCopy h3 {
-  margin: 8px 0 0;
-  font-family: var(--editorial);
-  font-size: var(--text-subsection);
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.servingsPanel,
 .planningPanel {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.controlLabel {
-  display: grid;
-  gap: 4px;
-}
-
-.controlLabel span,
 .shoppingControl strong {
   font-size: 13px;
   font-weight: 700;
 }
 
-.controlLabel small,
 .shoppingControl small {
   color: var(--muted);
   font-size: 12px;
@@ -858,76 +761,8 @@ a.compactImage {
   gap: 4px;
 }
 
-.removeButton {
-  width: max-content;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.removeButton:hover {
-  color: var(--accent);
-}
-
 .recipeQuickActions {
   margin-top: 14px;
-}
-
-.nextStep {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 8px;
-  padding: 6px 12px;
-  background: var(--accent-soft);
-}
-
-.nextStep > div {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: #7a1f22;
-}
-
-.nextStep p {
-  display: grid;
-  gap: 3px;
-  margin: 0;
-}
-
-.nextStep strong {
-  font-size: 13px;
-}
-
-.nextStep span {
-  color: #8a3a3a;
-  font-size: 12px;
-}
-
-.nextStep button,
-.nextStep > a {
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  border: 0;
-  padding: 0 12px;
-  background: var(--accent);
-  color: white;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.nextStep button:disabled {
-  cursor: not-allowed;
-  opacity: 0.48;
 }
 
 .empty {
@@ -976,12 +811,9 @@ a.compactImage {
 
 .browseLink:focus-visible,
 .summary button:focus-visible,
-.recipeImage:focus-visible,
-.recipeCopy a:focus-visible,
 .servingsControl button:focus-visible,
 .servingsControl input:focus-visible,
 .planningPanel label:focus-within,
-.removeButton:focus-visible,
 .moveControl:focus-within,
 .customDate:focus-within,
 .weekActions button:focus-visible,
@@ -991,9 +823,6 @@ a.compactImage {
 }
 
 @media (max-width: 1120px) {
-  .planCard {
-    grid-template-columns: 40px 120px minmax(220px, 1fr) minmax(200px, 0.8fr);
-  }
 
   .planningPanel {
     grid-column: 3 / -1;
@@ -1008,6 +837,7 @@ a.compactImage {
   .shoppingControl {
     min-width: 200px;
   }
+
 }
 
 @media (max-width: 780px) {
@@ -1050,20 +880,6 @@ a.compactImage {
     justify-content: space-between;
   }
 
-  .planCard {
-    grid-template-columns: 36px 88px minmax(0, 1fr);
-  }
-
-  .recipeImage {
-    min-height: 120px;
-  }
-
-  .recipeCopy {
-    padding: 16px;
-    border-right: 0;
-  }
-
-  .servingsPanel,
   .planningPanel {
     grid-column: 2 / -1;
     padding: 16px;
@@ -1076,10 +892,6 @@ a.compactImage {
     align-items: stretch;
   }
 
-  .nextStep {
-    align-items: stretch;
-    flex-direction: column;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1096,35 +908,17 @@ a.compactImage {
     border-top: 0;
   }
 
-  .planCard {
-    grid-template-columns: 32px 1fr;
-  }
-
-  .recipeImage {
-    grid-column: 2;
-    min-height: 190px;
-    border-right: 0;
-  }
-
-  .recipeCopy,
-  .servingsPanel,
   .planningPanel {
     grid-column: 2;
   }
 
-  .recipeCopy {
-    border-top: 1px solid var(--line);
-  }
-
-  .order {
-    grid-row: 1 / 5;
-  }
 }
 
 @media (max-width: 1120px) {
   .header {
     flex-wrap: wrap;
   }
+
 }
 
 .planCardCompact .recipeQuickActions .servingsControl {

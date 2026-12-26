@@ -9,7 +9,6 @@ import {
   Minus,
   MoveRight,
   Plus,
-  ShoppingBasket,
   Star,
   Trash2,
   X,
