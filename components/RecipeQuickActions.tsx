@@ -16,6 +16,7 @@ type Props = {
   planningBusy?: boolean;
   variant?: "default" | "overlay" | "strip";
   showRating?: boolean;
+  showCooked?: boolean;
 };
 
 export function RecipeQuickActions({
@@ -27,6 +28,7 @@ export function RecipeQuickActions({
   planningBusy = false,
   variant = "default",
   showRating = true,
+  showCooked = true,
 }: Props) {
   const { user, loading: authLoading, isAdmin } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -130,6 +132,7 @@ export function RecipeQuickActions({
         {showFavoriteLabel && <span>Monthly</span>}
       </button>
 
+      {showCooked && (
       <button
         aria-label={
           recipe.personal.tested
@@ -150,6 +153,7 @@ export function RecipeQuickActions({
         <CheckCircle2 aria-hidden="true" size={17} />
         {showCookedLabel && <span>{madeLabel}</span>}
       </button>
+      )}
 
       {showRating && (
       <div aria-label="Recipe rating" className={styles.rating}>

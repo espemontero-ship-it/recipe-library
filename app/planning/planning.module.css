@@ -229,8 +229,8 @@
 
 .groups {
   display: grid;
-  gap: 48px;
-  margin-top: 36px;
+  gap: 24px;
+  margin-top: 16px;
 }
 
 .weekSection {
@@ -246,10 +246,10 @@
 
 .weekHeader {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 14px;
+  gap: 16px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--ink);
 }
 
@@ -264,9 +264,16 @@
 
 .weekHeader h2 {
   margin: 0;
-  font-family: var(--editorial);
-  font-size: var(--text-section);
-  font-weight: 400;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.weekHeader h2 span {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .weekActions {
@@ -324,7 +331,7 @@
 .planList {
   display: grid;
   gap: 0;
-  margin-top: 20px;
+  margin-top: 10px;
   border-top: 1px solid var(--line);
 }
 
@@ -396,7 +403,7 @@
   position: absolute;
   z-index: 4;
   top: 8px;
-  left: 8px;
+  right: 8px;
   display: grid;
   width: 28px;
   height: 28px;
@@ -417,7 +424,7 @@
   position: absolute;
   z-index: 4;
   top: 8px;
-  right: 8px;
+  left: 8px;
   display: grid;
   width: 28px;
   height: 28px;
@@ -429,12 +436,57 @@
   cursor: pointer;
 }
 
-.planCardCompact .checkmark {
+.planCardCompact .selectCheckbox .checkmark {
   width: 16px;
   height: 16px;
   border: 0;
   background: transparent;
   color: white;
+}
+
+.compactMedia {
+  position: relative;
+}
+
+.photoBadges {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.photoStars,
+.photoMade {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #ffffff;
+  border-radius: 12px;
+  padding: 0 9px;
+  background: rgba(23, 25, 21, 0.65);
+  color: #ffffff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.photoMade {
+  cursor: pointer;
+}
+
+.photoMade:disabled {
+  cursor: default;
+}
+
+.photoMadeOn {
+  background: #ffffff;
+  color: var(--ink);
 }
 
 .compactImage {
@@ -499,7 +551,16 @@ a.compactImage {
 }
 
 .planCardCompact .recipeQuickActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   margin-top: 4px;
+}
+
+.planCardCompact .recipeQuickActions .servingsControl {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .planCardCompact .servingsPanel,
@@ -511,7 +572,27 @@ a.compactImage {
 }
 
 .planCardCompact .planningPanel {
-  gap: 5px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.planCardCompact .moveControl {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.planCardCompact .shoppingControl {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.planCardCompact .customDate {
+  flex: 1 1 100%;
 }
 
 .planCardCompact .servingsControl {
@@ -1042,4 +1123,13 @@ a.compactImage {
   .header {
     flex-wrap: wrap;
   }
+}
+
+.planCardCompact .recipeQuickActions .servingsControl {
+  grid-template-columns: 30px 40px 30px;
+}
+
+.planCardCompact .recipeQuickActions .servingsControl input {
+  width: 40px;
+  padding: 0;
 }

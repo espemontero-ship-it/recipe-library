@@ -4,21 +4,22 @@ import Link from "next/link";
 import {
   CalendarDays,
   Check,
+  CheckCircle2,
   ChevronRight,
-  GripVertical,
   Minus,
   MoveRight,
   Plus,
   ShoppingBasket,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AuthGate } from "@/components/AuthGate";
 import { RecipeQuickActions } from "@/components/RecipeQuickActions";
-import { WeekDropShelf } from "@/components/WeekDropShelf";
 import { subscribeToPersonalState } from "@/lib/personalRecipeState";
-import { useDragPreference } from "@/lib/useDragPreference";
+import { useAuth } from "@/lib/auth";
+import { savePersonalState } from "@/lib/personalRecipeState";
 import { formatRange, type Recipe } from "@/lib/recipeModel";
 import { getSupabaseRecipes } from "@/lib/supabaseRecipes";
 import {
@@ -71,10 +72,8 @@ function PlanningPageContent() {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
   const [bulkTargetWeek, setBulkTargetWeek] = useState(() => getWeekStart());
-  const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
-  const [dragOverWeek, setDragOverWeek] = useState<string | null>(null);
-  const [extraWeeksCount, setExtraWeeksCount] = useState(5);
-  const { isTouch, dragEnabled, dragOn, setDragOn } = useDragPreference();
+  const [extraWeeksCount] = useState(5);
+  const { isAdmin, loading: authLoading } = useAuth();
 
   useEffect(() => {
     let active = true;
@@ -176,9 +175,6 @@ function PlanningPageContent() {
     ({ plan: item }) => item.weekStart === getWeekStart(),
   ).length;
   const weekOptions = getPlanningWeekOptions(12);
-  const isGroupDrag = Boolean(
-    draggingItemId && selectionMode && selectedItemIds.has(draggingItemId) && selectedItemIds.size > 1,
-  );
 
   async function regenerateWeek(weekStart: string) {
     await regenerateShoppingWeekIfExists(recipes, weekStart);
@@ -216,49 +212,6 @@ function PlanningPageContent() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not move the recipe.");
     }
-  }
-
-  function handleCardDragStart(itemId: string) {
-    setDraggingItemId(itemId);
-  }
-
-  function handleCardDragEnd() {
-    setDraggingItemId(null);
-    setDragOverWeek(null);
-  }
-
-  function handleWeekDragOver(event: React.DragEvent, weekStart: string) {
-    if (!draggingItemId) return;
-    event.preventDefault();
-    if (dragOverWeek !== weekStart) setDragOverWeek(weekStart);
-  }
-
-  function handleWeekDragLeave(weekStart: string) {
-    setDragOverWeek((current) => (current === weekStart ? null : current));
-  }
-
-  async function handleWeekDrop(event: React.DragEvent, weekStart: string) {
-    event.preventDefault();
-    const itemId = draggingItemId;
-    setDraggingItemId(null);
-    setDragOverWeek(null);
-    if (!itemId) return;
-
-    // Dragging a card that's part of an active multi-selection moves the
-    // whole selection together; dragging an unselected card (even while
-    // selection mode is on) moves just that one.
-    if (selectionMode && selectedItemIds.has(itemId) && selectedItemIds.size > 1) {
-      await moveItemsToWeek([...selectedItemIds], weekStart);
-      return;
-    }
-
-    const target = plannedRecipes.find(({ plan }) => plan.id === itemId);
-    if (!target) return;
-    await moveItem(target.plan, weekStart);
-  }
-
-  function showNextMonth() {
-    setExtraWeeksCount((current) => current + 4);
   }
 
   function toggleSelectionMode() {
@@ -333,6 +286,18 @@ function PlanningPageContent() {
 
   async function moveSelectedItems() {
     await moveItemsToWeek([...selectedItemIds], bulkTargetWeek);
+  }
+
+  async function toggleMade(recipe: Recipe) {
+    if (!isAdmin || authLoading) return;
+    try {
+      const updated = await savePersonalState(recipe, {
+        tested: !recipe.personal.tested,
+      });
+      updateRecipeInList(updated);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save the change.");
+    }
   }
 
   function updateRecipeInList(updated: Recipe) {
@@ -412,16 +377,6 @@ function PlanningPageContent() {
         )}
 
         <div className={styles.headerActions}>
-          {isTouch && plannedRecipes.length > 0 && (
-            <button
-              aria-pressed={dragOn}
-              className={styles.selectModeButton}
-              onClick={() => setDragOn((current) => !current)}
-              type="button"
-            >
-              {dragOn ? "Drag: on" : "Drag: off"}
-            </button>
-          )}
           {plannedRecipes.length > 0 && (
             <button
               className={styles.selectModeButton}
@@ -437,23 +392,6 @@ function PlanningPageContent() {
           </Link>
         </div>
       </header>
-
-      {!loading && !error && groups.length > 0 && dragEnabled && (
-        <WeekDropShelf
-          currentWeekStart={
-            draggingItemId && !isGroupDrag
-              ? plannedRecipes.find(({ plan }) => plan.id === draggingItemId)?.plan.weekStart ?? null
-              : null
-          }
-          dragOverWeek={dragOverWeek}
-          label={isGroupDrag ? `Moving ${selectedItemIds.size}` : "Weeks"}
-          onDragLeaveWeek={handleWeekDragLeave}
-          onDragOverWeek={handleWeekDragOver}
-          onDropWeek={(event, weekStart) => void handleWeekDrop(event, weekStart)}
-          onShowMoreWeeks={showNextMonth}
-          weeks={groups.map((group) => ({ weekStart: group.weekStart, label: group.label }))}
-        />
-      )}
 
       {bulkMessage && (
         <p className={styles.bulkMessage} role="status">
@@ -478,20 +416,12 @@ function PlanningPageContent() {
             ).length;
 
             return (
-              <section
-                className={`${styles.weekSection} ${
-                  dragOverWeek === group.weekStart ? styles.weekSectionDragOver : ""
-                }`}
-                key={group.weekStart}
-                onDragLeave={() => handleWeekDragLeave(group.weekStart)}
-                onDragOver={(event) => handleWeekDragOver(event, group.weekStart)}
-                onDrop={(event) => void handleWeekDrop(event, group.weekStart)}
-              >
+              <section className={styles.weekSection} key={group.weekStart}>
                 <header className={styles.weekHeader}>
-                  <div>
-                    <p>{formatWeekRange(group.weekStart)}</p>
-                    <h2>{group.label}</h2>
-                  </div>
+                  <h2>
+                    {group.label}
+                    <span>{formatWeekRange(group.weekStart)}</span>
+                  </h2>
                   <div className={styles.weekActions}>
                     {group.items.length > 0 && (
                       <label className={styles.weekSelectAll} title="Select all in this week">
@@ -526,9 +456,7 @@ function PlanningPageContent() {
                 <div className={`${styles.planList} ${styles.planListGrid}`}>
                   {group.items.length === 0 && (
                     <p className={styles.planListEmpty}>
-                      {dragEnabled
-                        ? "Drag a recipe here to plan it for this week."
-                        : "No recipes planned for this week."}
+                      No recipes planned for this week.
                     </p>
                   )}
                   {group.items.map(({ recipe, plan: item }) => {
@@ -543,10 +471,6 @@ function PlanningPageContent() {
                           },
                           ...weekOptions,
                         ];
-
-                    const isDraggingThis =
-                      draggingItemId === item.id ||
-                      (isGroupDrag && selectedItemIds.has(item.id));
 
                       const macros = [
                         recipe.nutrition.calories.min !== null
@@ -570,16 +494,11 @@ function PlanningPageContent() {
                         <article
                           className={`${styles.planCardCompact} ${
                             selectionMode && selectedItemIds.has(item.id) ? styles.planCardSelected : ""
-                          } ${isDraggingThis ? styles.planCardDragging : ""}`}
+                          }`}
                           key={item.id}
                         >
                           {selectionMode ? (
-                            <label
-                              className={styles.selectCheckbox}
-                              draggable={dragEnabled}
-                              onDragEnd={handleCardDragEnd}
-                              onDragStart={() => handleCardDragStart(item.id)}
-                            >
+                            <label className={styles.selectCheckbox}>
                               <input
                                 aria-label={`Select ${recipe.title} for bulk move`}
                                 checked={selectedItemIds.has(item.id)}
@@ -592,17 +511,7 @@ function PlanningPageContent() {
                                 )}
                               </span>
                             </label>
-                          ) : !dragEnabled ? null : (
-                            <div
-                              className={styles.compactGrip}
-                              draggable
-                              onDragEnd={handleCardDragEnd}
-                              onDragStart={() => handleCardDragStart(item.id)}
-                              title="Drag to move"
-                            >
-                              <GripVertical aria-hidden="true" size={14} />
-                            </div>
-                          )}
+                          ) : null}
 
                           <button
                             aria-label={`Remove ${recipe.title} from planning`}
@@ -614,28 +523,59 @@ function PlanningPageContent() {
                             <X aria-hidden="true" size={16} />
                           </button>
 
-                          <Link
-                            aria-label={`Open ${recipe.title}`}
-                            className={`${styles.compactImage} ${
-                              recipe.media.heroImage ? "" : styles.recipeImageEmpty
-                            }`}
-                            href={`/recipes/${recipe.slug}`}
-                            style={
-                              recipe.media.heroImage
-                                ? { backgroundImage: `url("${recipe.media.heroImage}")` }
-                                : undefined
-                            }
-                          >
-                            {!recipe.media.heroImage && (
-                              <CalendarDays aria-hidden="true" size={24} />
-                            )}
-                          </Link>
+                          <div className={styles.compactMedia}>
+                            <Link
+                              aria-label={`Open ${recipe.title}`}
+                              className={`${styles.compactImage} ${
+                                recipe.media.heroImage ? "" : styles.recipeImageEmpty
+                              }`}
+                              href={`/recipes/${recipe.slug}`}
+                              style={
+                                recipe.media.heroImage
+                                  ? { backgroundImage: `url("${recipe.media.heroImage}")` }
+                                  : undefined
+                              }
+                            >
+                              {!recipe.media.heroImage && (
+                                <CalendarDays aria-hidden="true" size={24} />
+                              )}
+                            </Link>
+
+                            <div className={styles.photoBadges}>
+                              <button
+                                aria-label={
+                                  recipe.personal.tested
+                                    ? `Mark ${recipe.title} as not made`
+                                    : `Mark ${recipe.title} as made`
+                                }
+                                aria-pressed={recipe.personal.tested}
+                                className={`${styles.photoMade} ${
+                                  recipe.personal.tested ? styles.photoMadeOn : ""
+                                }`}
+                                disabled={!isAdmin || authLoading}
+                                onClick={() => void toggleMade(recipe)}
+                                type="button"
+                              >
+                                <CheckCircle2 aria-hidden="true" size={14} />
+                                Made
+                              </button>
+                              {recipe.personal.rating ? (
+                                <span
+                                  aria-label={`Rated ${recipe.personal.rating} of 5`}
+                                  className={styles.photoStars}
+                                >
+                                  <Star aria-hidden="true" fill="currentColor" size={12} />
+                                  {recipe.personal.rating}
+                                </span>
+                              ) : (
+                                <span />
+                              )}
+                            </div>
+                          </div>
 
                           <div className={styles.compactBody}>
                             <p className={styles.source}>
-                              {[recipe.source.author, recipe.source.type]
-                                .filter(Boolean)
-                                .join(" · ") || "Recipe"}
+                              {recipe.source.author || "Recipe"}
                             </p>
                             <Link className={styles.compactTitle} href={`/recipes/${recipe.slug}`}>
                               {recipe.title}
@@ -652,15 +592,9 @@ function PlanningPageContent() {
                               <RecipeQuickActions
                                 onChange={updateRecipeInList}
                                 recipe={recipe}
-                                showCookedLabel
+                                showCooked={false}
                                 showRating={false}
                               />
-                            </div>
-
-                            <div className={styles.servingsPanel}>
-                              <div className={styles.controlLabel}>
-                                <span>Servings</span>
-                              </div>
 
                               <div className={styles.servingsControl}>
                                 <button
