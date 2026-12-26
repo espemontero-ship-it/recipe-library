@@ -15,6 +15,7 @@ type Props = {
   onToggleThisWeek?: () => void | Promise<void>;
   planningBusy?: boolean;
   variant?: "default" | "overlay" | "strip";
+  showRating?: boolean;
 };
 
 export function RecipeQuickActions({
@@ -25,6 +26,7 @@ export function RecipeQuickActions({
   onToggleThisWeek,
   planningBusy = false,
   variant = "default",
+  showRating = true,
 }: Props) {
   const { user, loading: authLoading, isAdmin } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -149,6 +151,7 @@ export function RecipeQuickActions({
         {showCookedLabel && <span>{madeLabel}</span>}
       </button>
 
+      {showRating && (
       <div aria-label="Recipe rating" className={styles.rating}>
         {Array.from({ length: 5 }, (_, index) => {
           const value = index + 1;
@@ -177,6 +180,7 @@ export function RecipeQuickActions({
           );
         })}
       </div>
+      )}
 
       {error && <p className={styles.error}>{error}</p>}
     </div>

@@ -11,6 +11,7 @@ import {
   Plus,
   ShoppingBasket,
   Trash2,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AuthGate } from "@/components/AuthGate";
@@ -607,6 +608,16 @@ function PlanningPageContent() {
                             </div>
                           )}
 
+                          <button
+                            aria-label={`Remove ${recipe.title} from planning`}
+                            className={styles.compactRemove}
+                            onClick={() => void removeItem(item)}
+                            title="Remove from planning"
+                            type="button"
+                          >
+                            <X aria-hidden="true" size={16} />
+                          </button>
+
                           <Link
                             aria-label={`Open ${recipe.title}`}
                             className={`${styles.compactImage} ${
@@ -646,6 +657,7 @@ function PlanningPageContent() {
                                 onChange={updateRecipeInList}
                                 recipe={recipe}
                                 showCookedLabel
+                                showRating={false}
                               />
                             </div>
 
@@ -737,13 +749,6 @@ function PlanningPageContent() {
                                 </span>
                               </label>
 
-                              <button
-                                className={styles.removeButton}
-                                onClick={() => void removeItem(item)}
-                                type="button"
-                              >
-                                Remove
-                              </button>
                             </div>
                           </div>
                         </article>
