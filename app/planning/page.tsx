@@ -68,7 +68,6 @@ function PlanningPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [bulkMessage, setBulkMessage] = useState("");
-  const [selectionMode, setSelectionMode] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
   const [bulkTargetWeek, setBulkTargetWeek] = useState(() => getWeekStart());
   const [extraWeeksCount] = useState(5);
@@ -213,10 +212,13 @@ function PlanningPageContent() {
     }
   }
 
-  function toggleSelectionMode() {
-    setSelectionMode((current) => !current);
-    setSelectedItemIds(new Set());
+  function toggleSelectAll() {
     setBulkMessage("");
+    setSelectedItemIds((current) =>
+      plannedRecipes.length > 0 && plannedRecipes.every(({ plan: item }) => current.has(item.id))
+        ? new Set()
+        : new Set(plannedRecipes.map(({ plan: item }) => item.id)),
+    );
   }
 
   function toggleItemSelection(itemId: string) {
@@ -232,7 +234,6 @@ function PlanningPageContent() {
     const ids = group.items.map(({ plan: item }) => item.id);
     const allSelected = ids.length > 0 && ids.every((id) => selectedItemIds.has(id));
     setBulkMessage("");
-    setSelectionMode(true);
     setSelectedItemIds((current) => {
       const next = new Set(current);
       for (const id of ids) {
@@ -277,7 +278,6 @@ function PlanningPageContent() {
           : `Moved ${moved} recipe${moved === 1 ? "" : "s"}.`,
       );
       setSelectedItemIds(new Set());
-      setSelectionMode(false);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not move the selected recipes.");
     }
@@ -379,10 +379,12 @@ function PlanningPageContent() {
           {plannedRecipes.length > 0 && (
             <button
               className={styles.selectModeButton}
-              onClick={toggleSelectionMode}
+              onClick={toggleSelectAll}
               type="button"
             >
-              {selectionMode ? "Cancel" : "Select"}
+              {plannedRecipes.every(({ plan: item }) => selectedItemIds.has(item.id))
+                ? "Clear selection"
+                : "Select all"}
             </button>
           )}
           <Link className={styles.browseLink} href="/browse?plan=1">
@@ -506,12 +508,11 @@ function PlanningPageContent() {
                       return (
                         <article
                           className={`${styles.planCardCompact} ${
-                            selectionMode && selectedItemIds.has(item.id) ? styles.planCardSelected : ""
+                            selectedItemIds.has(item.id) ? styles.planCardSelected : ""
                           }`}
                           key={item.id}
                         >
-                          {selectionMode ? (
-                            <label className={styles.selectCheckbox}>
+                          <label className={styles.selectCheckbox}>
                               <input
                                 aria-label={`Select ${recipe.title} for bulk move`}
                                 checked={selectedItemIds.has(item.id)}
@@ -523,8 +524,7 @@ function PlanningPageContent() {
                                   <Check aria-hidden="true" size={15} />
                                 )}
                               </span>
-                            </label>
-                          ) : null}
+                          </label>
 
                           <button
                             aria-label={`Remove ${recipe.title} from planning`}
@@ -714,7 +714,7 @@ function PlanningPageContent() {
         </section>
       )}
 
-      {selectionMode && (
+      {selectedItemIds.size > 0 && (
         <aside aria-live="polite" className={styles.bulkTray}>
           <div>
             <MoveRight aria-hidden="true" size={20} />
