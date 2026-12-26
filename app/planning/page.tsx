@@ -5,9 +5,7 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
-  Grid2X2,
   GripVertical,
-  List,
   Minus,
   MoveRight,
   Plus,
@@ -80,7 +78,6 @@ function PlanningPageContent() {
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
   const [dragOverWeek, setDragOverWeek] = useState<string | null>(null);
   const [extraWeeksCount, setExtraWeeksCount] = useState(5);
-  const [view, setView] = useState<"list" | "grid">("list");
   const { isTouch, dragEnabled, dragOn, setDragOn } = useDragPreference();
 
   useEffect(() => {
@@ -406,28 +403,6 @@ function PlanningPageContent() {
         </div>
 
         <div className={styles.headerActions}>
-          {plannedRecipes.length > 0 && (
-            <div aria-label="Planning view" className={styles.viewToggle}>
-              <button
-                aria-label="List view"
-                aria-pressed={view === "list"}
-                className={view === "list" ? styles.viewActive : ""}
-                onClick={() => setView("list")}
-                type="button"
-              >
-                <List aria-hidden="true" size={17} />
-              </button>
-              <button
-                aria-label="Grid view"
-                aria-pressed={view === "grid"}
-                className={view === "grid" ? styles.viewActive : ""}
-                onClick={() => setView("grid")}
-                type="button"
-              >
-                <Grid2X2 aria-hidden="true" size={16} />
-              </button>
-            </div>
-          )}
           {isTouch && plannedRecipes.length > 0 && (
             <button
               aria-pressed={dragOn}
@@ -556,7 +531,7 @@ function PlanningPageContent() {
                   </div>
                 </header>
 
-                <div className={`${styles.planList} ${view === "grid" ? styles.planListGrid : ""}`}>
+                <div className={`${styles.planList} ${styles.planListGrid}`}>
                   {group.items.length === 0 && (
                     <p className={styles.planListEmpty}>
                       {dragEnabled
@@ -585,7 +560,6 @@ function PlanningPageContent() {
                       draggingItemId === item.id ||
                       (isGroupDrag && selectedItemIds.has(item.id));
 
-                    if (view === "grid") {
                       const macros = [
                         recipe.nutrition.calories.min !== null
                           ? `${formatRange(recipe.nutrition.calories)} kcal`
@@ -659,231 +633,144 @@ function PlanningPageContent() {
                             )}
                           </Link>
 
-                          <Link className={styles.compactTitle} href={`/recipes/${recipe.slug}`}>
-                            {recipe.title}
-                          </Link>
+                          <div className={styles.compactBody}>
+                            <p className={styles.source}>
+                              {[recipe.source.author, recipe.source.type]
+                                .filter(Boolean)
+                                .join(" · ") || "Recipe"}
+                            </p>
+                            <Link className={styles.compactTitle} href={`/recipes/${recipe.slug}`}>
+                              {recipe.title}
+                            </Link>
 
-                          {macros.length > 0 && (
-                            <p className={styles.compactMacros}>{macros.join(" · ")}</p>
-                          )}
-                        </article>
-                      );
-                    }
-
-                    return (
-                      <article
-                        className={`${styles.planCard} ${
-                          selectionMode && selectedItemIds.has(item.id) ? styles.planCardSelected : ""
-                        } ${isDraggingThis ? styles.planCardDragging : ""}`}
-                        key={item.id}
-                      >
-                        {selectionMode ? (
-                          // Only this handle is draggable, not the whole
-                          // card: a real mouse click almost never has zero
-                          // pixel movement, and a draggable ancestor
-                          // swallows that as a drag attempt instead of a
-                          // click, which broke the recipe title/image links.
-                          <label
-                            className={styles.selectCheckbox}
-                            draggable={dragEnabled}
-                            onDragEnd={handleCardDragEnd}
-                            onDragStart={() => handleCardDragStart(item.id)}
-                          >
-                            <input
-                              aria-label={`Select ${recipe.title} for bulk move`}
-                              checked={selectedItemIds.has(item.id)}
-                              onChange={() => toggleItemSelection(item.id)}
-                              type="checkbox"
-                            />
-                            <span className={styles.checkmark}>
-                              {selectedItemIds.has(item.id) && (
-                                <Check aria-hidden="true" size={15} />
-                              )}
-                            </span>
-                          </label>
-                        ) : (
-                          <div
-                            className={styles.order}
-                            draggable={dragEnabled}
-                            onDragEnd={handleCardDragEnd}
-                            onDragStart={() => handleCardDragStart(item.id)}
-                            title={dragEnabled ? "Drag to move" : undefined}
-                          >
-                            {dragEnabled && <GripVertical aria-hidden="true" size={16} />}
-                          </div>
-                        )}
-
-                        <Link
-                          aria-label={`Open ${recipe.title}`}
-                          className={`${styles.recipeImage} ${
-                            recipe.media.heroImage ? "" : styles.recipeImageEmpty
-                          }`}
-                          href={`/recipes/${recipe.slug}`}
-                          style={
-                            recipe.media.heroImage
-                              ? {
-                                  backgroundImage: `url("${recipe.media.heroImage}")`,
-                                }
-                              : undefined
-                          }
-                        >
-                          {!recipe.media.heroImage && (
-                            <CalendarDays aria-hidden="true" size={34} />
-                          )}
-                        </Link>
-
-                        <div className={styles.recipeCopy}>
-                          <p className={styles.source}>
-                            {[recipe.source.author, recipe.source.type]
-                              .filter(Boolean)
-                              .join(" · ") || "Recipe"}
-                          </p>
-                          <Link href={`/recipes/${recipe.slug}`}>
-                            <h3>{recipe.title}</h3>
-                          </Link>
-                          <div className={styles.meta}>
-                            {recipe.nutrition.calories.min !== null && (
-                              <span>
-                                {formatRange(recipe.nutrition.calories)} kcal
-                              </span>
+                            {macros.length > 0 && (
+                              <p className={styles.compactMacros}>{macros.join(" · ")}</p>
                             )}
                             {recipe.yield.timeDisplay && (
-                              <span>{recipe.yield.timeDisplay}</span>
+                              <p className={styles.compactMacros}>{recipe.yield.timeDisplay}</p>
                             )}
-                          </div>
-                          <div className={styles.recipeQuickActions}>
-                            <RecipeQuickActions
-                              onChange={updateRecipeInList}
-                              recipe={recipe}
-                              showCookedLabel
-                            />
-                          </div>
-                        </div>
 
-                        <div className={styles.servingsPanel}>
-                          <div className={styles.controlLabel}>
-                            <span>Servings to cook</span>
-                            <small>
-                              {hasDetectedServings
-                                ? `Recipe originally serves ${formatServings(originalServings)}`
-                                : "Not stated in the recipe · defaulted to 1"}
-                            </small>
-                          </div>
-
-                          <div className={styles.servingsControl}>
-                            <button
-                              aria-label={`Reduce servings for ${recipe.title}`}
-                              disabled={item.servings <= 0.5}
-                              onClick={() =>
-                                void changeServings(item, item.servings - 0.5)
-                              }
-                              type="button"
-                            >
-                              <Minus aria-hidden="true" size={17} />
-                            </button>
-                            <input
-                              aria-label={`Servings to cook for ${recipe.title}`}
-                              min="0.5"
-                              onChange={(event) =>
-                                void changeServings(item, Number(event.target.value))
-                              }
-                              step="0.5"
-                              type="number"
-                              value={item.servings}
-                            />
-                            <button
-                              aria-label={`Increase servings for ${recipe.title}`}
-                              onClick={() =>
-                                void changeServings(item, item.servings + 0.5)
-                              }
-                              type="button"
-                            >
-                              <Plus aria-hidden="true" size={17} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className={styles.planningPanel}>
-                          <label className={styles.moveControl}>
-                            <span>
-                              <MoveRight aria-hidden="true" size={15} />
-                              Move to
-                            </span>
-                            <select
-                              aria-label={`Move ${recipe.title} to another week`}
-                              onChange={(event) => {
-                                if (event.target.value === "__custom__") {
-                                  setCustomMoveItemId(item.id);
-                                } else {
-                                  void moveItem(item, event.target.value);
-                                }
-                              }}
-                              value={item.weekStart}
-                            >
-                              {options.map((option) => (
-                                <option
-                                  key={option.weekStart}
-                                  value={option.weekStart}
-                                >
-                                  {option.label}
-                                </option>
-                              ))}
-                              <option value="__custom__">Choose a date…</option>
-                            </select>
-                          </label>
-
-                          {customMoveItemId === item.id && (
-                            <label className={styles.customDate}>
-                              <span>Any date in the destination week</span>
-                              <input
-                                autoFocus
-                                min={getWeekStart()}
-                                onChange={(event) => {
-                                  if (event.target.value) {
-                                    void moveItem(item, event.target.value);
-                                  }
-                                }}
-                                type="date"
+                            <div className={styles.recipeQuickActions}>
+                              <RecipeQuickActions
+                                onChange={updateRecipeInList}
+                                recipe={recipe}
+                                showCookedLabel
                               />
-                            </label>
-                          )}
+                            </div>
 
-                          <label className={styles.shoppingControl}>
-                            <input
-                              checked={item.includeInShopping}
-                              onChange={(event) =>
-                                void changeShoppingInclusion(
-                                  item,
-                                  event.target.checked,
-                                )
-                              }
-                              type="checkbox"
-                            />
-                            <span className={styles.checkmark}>
-                              {item.includeInShopping && (
-                                <Check aria-hidden="true" size={15} />
+                            <div className={styles.servingsPanel}>
+                              <div className={styles.controlLabel}>
+                                <span>Servings to cook</span>
+                                <small>
+                                  {hasDetectedServings
+                                    ? `Recipe originally serves ${formatServings(originalServings)}`
+                                    : "Not stated in the recipe · defaulted to 1"}
+                                </small>
+                              </div>
+
+                              <div className={styles.servingsControl}>
+                                <button
+                                  aria-label={`Reduce servings for ${recipe.title}`}
+                                  disabled={item.servings <= 0.5}
+                                  onClick={() => void changeServings(item, item.servings - 0.5)}
+                                  type="button"
+                                >
+                                  <Minus aria-hidden="true" size={17} />
+                                </button>
+                                <input
+                                  aria-label={`Servings to cook for ${recipe.title}`}
+                                  min="0.5"
+                                  onChange={(event) =>
+                                    void changeServings(item, Number(event.target.value))
+                                  }
+                                  step="0.5"
+                                  type="number"
+                                  value={item.servings}
+                                />
+                                <button
+                                  aria-label={`Increase servings for ${recipe.title}`}
+                                  onClick={() => void changeServings(item, item.servings + 0.5)}
+                                  type="button"
+                                >
+                                  <Plus aria-hidden="true" size={17} />
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className={styles.planningPanel}>
+                              <label className={styles.moveControl}>
+                                <span>
+                                  <MoveRight aria-hidden="true" size={15} />
+                                  Move to
+                                </span>
+                                <select
+                                  aria-label={`Move ${recipe.title} to another week`}
+                                  onChange={(event) => {
+                                    if (event.target.value === "__custom__") {
+                                      setCustomMoveItemId(item.id);
+                                    } else {
+                                      void moveItem(item, event.target.value);
+                                    }
+                                  }}
+                                  value={item.weekStart}
+                                >
+                                  {options.map((option) => (
+                                    <option key={option.weekStart} value={option.weekStart}>
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                  <option value="__custom__">Choose a date…</option>
+                                </select>
+                              </label>
+
+                              {customMoveItemId === item.id && (
+                                <label className={styles.customDate}>
+                                  <span>Any date in the destination week</span>
+                                  <input
+                                    autoFocus
+                                    min={getWeekStart()}
+                                    onChange={(event) => {
+                                      if (event.target.value) {
+                                        void moveItem(item, event.target.value);
+                                      }
+                                    }}
+                                    type="date"
+                                  />
+                                </label>
                               )}
-                            </span>
-                            <span>
-                              <strong>Include in shopping list</strong>
-                              <small>
-                                {item.includeInShopping
-                                  ? "Its ingredients will be included"
-                                  : "Keep as an idea only"}
-                              </small>
-                            </span>
-                          </label>
 
-                          <button
-                            className={styles.removeButton}
-                            onClick={() => void removeItem(item)}
-                            type="button"
-                          >
-                            Remove from planning
-                          </button>
-                        </div>
-                      </article>
-                    );
+                              <label className={styles.shoppingControl}>
+                                <input
+                                  checked={item.includeInShopping}
+                                  onChange={(event) =>
+                                    void changeShoppingInclusion(item, event.target.checked)
+                                  }
+                                  type="checkbox"
+                                />
+                                <span className={styles.checkmark}>
+                                  {item.includeInShopping && <Check aria-hidden="true" size={15} />}
+                                </span>
+                                <span>
+                                  <strong>Include in shopping list</strong>
+                                  <small>
+                                    {item.includeInShopping
+                                      ? "Its ingredients will be included"
+                                      : "Keep as an idea only"}
+                                  </small>
+                                </span>
+                              </label>
+
+                              <button
+                                className={styles.removeButton}
+                                onClick={() => void removeItem(item)}
+                                type="button"
+                              >
+                                Remove from planning
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
                   })}
                 </div>
 

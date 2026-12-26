@@ -457,6 +457,57 @@ a.compactImage {
   line-height: 1.35;
 }
 
+.compactBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+}
+
+.planCardCompact .source {
+  font-size: 10px;
+}
+
+.planCardCompact .compactTitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  -webkit-line-clamp: 3;
+}
+
+.planCardCompact .compactMacros {
+  margin: 4px 0 0;
+}
+
+.planCardCompact .recipeQuickActions {
+  margin-top: 8px;
+}
+
+.planCardCompact .servingsPanel,
+.planCardCompact .planningPanel {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  border-right: 0;
+  padding: 8px 0 0;
+}
+
+.planCardCompact .planningPanel {
+  gap: 8px;
+}
+
+.planCardCompact .servingsControl {
+  margin-top: 8px;
+}
+
+.planCardCompact .servingsControl button,
+.planCardCompact .servingsControl input {
+  min-height: 32px;
+}
+
+.planCardCompact .moveControl,
+.planCardCompact .shoppingControl {
+  min-width: 0;
+}
+
 .planCard {
   position: relative;
   display: grid;
@@ -949,41 +1000,5 @@ a.compactImage {
 
   .order {
     grid-row: 1 / 5;
-  }
-}
-
-/* List view on wide screens: two recipes per row, each card in the compact layout. */
-@media (min-width: 781px) {
-  .planList:not(.planListGrid) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    border-top: 0;
-  }
-
-  .planList:not(.planListGrid) .planCard {
-    grid-template-columns: 36px 100px minmax(0, 1fr);
-    border-top: 1px solid var(--line);
-  }
-
-  .planList:not(.planListGrid) .recipeImage {
-    min-height: 130px;
-  }
-
-  .planList:not(.planListGrid) .recipeCopy {
-    padding: 16px;
-    border-right: 0;
-  }
-
-  .planList:not(.planListGrid) .servingsPanel,
-  .planList:not(.planListGrid) .planningPanel {
-    grid-column: 2 / -1;
-    padding: 16px;
-    border-top: 1px solid var(--line);
-    border-right: 0;
-  }
-
-  .planList:not(.planListGrid) .planningPanel {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
