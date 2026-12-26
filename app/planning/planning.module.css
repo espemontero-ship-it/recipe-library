@@ -440,7 +440,7 @@
 .compactImage {
   display: block;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 4 / 3;
   border: 0;
   border-bottom: 1px solid var(--line);
   padding: 0;
