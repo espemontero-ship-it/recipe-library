@@ -413,6 +413,11 @@ export default function BrowsePage() {
             ...recipe.classification.mealTypes,
             ...recipe.classification.cuisines,
             ...recipe.classification.cookingMethods,
+            ...recipe.classification.tags,
+            ...recipe.methodSections.flatMap((section) => [
+              section.title,
+              ...section.steps.flatMap((step) => [step.title, step.body]),
+            ]),
             ...getRecipeIngredients(recipe).map(
               (item) => ingredientDisplayLine(item) || item.originalLine,
             ),
@@ -778,7 +783,7 @@ export default function BrowsePage() {
               setSuggestionsOpen(true);
             }}
             onFocus={handleSearchFocus}
-            placeholder="Search title, ingredient, author..."
+            placeholder="Search any word in a recipe..."
             type="search"
             value={query}
           />
