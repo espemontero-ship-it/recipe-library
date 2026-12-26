@@ -440,7 +440,21 @@ function PlanningPageContent() {
                     )}
                     <span>
                       {group.items.length} recipe{group.items.length === 1 ? "" : "s"}
+                      {" · "}
+                      {groupShoppingCount} ready for shopping
                     </span>
+                    {groupShoppingCount > 0 ? (
+                      <Link
+                        className={styles.weekPrepare}
+                        href={`/shopping?week=${group.weekStart}`}
+                      >
+                        Prepare shopping list
+                      </Link>
+                    ) : (
+                      <button className={styles.weekPrepare} disabled type="button">
+                        Prepare shopping list
+                      </button>
+                    )}
                     {group.items.length > 0 && (
                       <button
                         onClick={() => void confirmClearWeek(group)}
@@ -685,26 +699,6 @@ function PlanningPageContent() {
                       );
                   })}
                 </div>
-
-                <footer className={styles.nextStep}>
-                  <div>
-                    <p>
-                      <strong>
-                        {groupShoppingCount} recipe
-                        {groupShoppingCount === 1 ? "" : "s"} ready for shopping
-                      </strong>
-                    </p>
-                  </div>
-                  {groupShoppingCount > 0 ? (
-                    <Link href={`/shopping?week=${group.weekStart}`}>
-                      Prepare shopping list
-                    </Link>
-                  ) : (
-                    <button disabled type="button">
-                      Prepare shopping list
-                    </button>
-                  )}
-                </footer>
               </section>
             );
           })}

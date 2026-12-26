@@ -1135,3 +1135,26 @@ a.compactImage {
   width: 40px;
   padding: 0;
 }
+
+.weekActions .weekPrepare {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  border: 0;
+  padding: 0 12px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.weekActions .weekPrepare:hover {
+  color: white;
+}
+
+.weekActions .weekPrepare:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
