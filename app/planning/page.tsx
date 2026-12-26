@@ -397,6 +397,23 @@ function PlanningPageContent() {
           </p>
         </div>
 
+        {!loading && !error && plannedRecipes.length > 0 && (
+          <section className={styles.summary} aria-label="Planning summary">
+            <div>
+              <span>This week</span>
+              <strong>{currentWeekCount}</strong>
+            </div>
+            <div>
+              <span>Total planned</span>
+              <strong>{plannedRecipes.length}</strong>
+            </div>
+            <div>
+              <span>Marked for shopping</span>
+              <strong>{shoppingCount}</strong>
+            </div>
+          </section>
+        )}
+
         <div className={styles.headerActions}>
           {isTouch && plannedRecipes.length > 0 && (
             <button
@@ -445,23 +462,6 @@ function PlanningPageContent() {
         <p className={styles.bulkMessage} role="status">
           {bulkMessage}
         </p>
-      )}
-
-      {!loading && !error && plannedRecipes.length > 0 && (
-        <section className={styles.summary} aria-label="Planning summary">
-          <div>
-            <span>This week</span>
-            <strong>{currentWeekCount}</strong>
-          </div>
-          <div>
-            <span>Total planned</span>
-            <strong>{plannedRecipes.length}</strong>
-          </div>
-          <div>
-            <span>Marked for shopping</span>
-            <strong>{shoppingCount}</strong>
-          </div>
-        </section>
       )}
 
       {loading ? (
