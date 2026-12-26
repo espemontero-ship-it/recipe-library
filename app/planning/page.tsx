@@ -675,7 +675,7 @@ function PlanningPageContent() {
                                   {item.includeInShopping && <Check aria-hidden="true" size={15} />}
                                 </span>
                                 <span>
-                                  <strong>Shopping list</strong>
+                                  <strong>List</strong>
                                 </span>
                               </label>
 
@@ -688,16 +688,11 @@ function PlanningPageContent() {
 
                 <footer className={styles.nextStep}>
                   <div>
-                    <ShoppingBasket aria-hidden="true" size={22} />
                     <p>
                       <strong>
                         {groupShoppingCount} recipe
                         {groupShoppingCount === 1 ? "" : "s"} ready for shopping
                       </strong>
-                      <span>
-                        Review the adjusted ingredients before creating this
-                        week’s list.
-                      </span>
                     </p>
                   </div>
                   {groupShoppingCount > 0 ? (

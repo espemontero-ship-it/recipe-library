@@ -883,9 +883,9 @@ a.compactImage {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-top: 20px;
-  padding: 18px 20px;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 6px 12px;
   background: var(--accent-soft);
 }
 
@@ -913,13 +913,15 @@ a.compactImage {
 
 .nextStep button,
 .nextStep > a {
-  min-height: 40px;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
   border: 0;
-  padding: 0 16px;
+  padding: 0 12px;
   background: var(--accent);
   color: white;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
