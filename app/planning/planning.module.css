@@ -461,46 +461,58 @@ a.compactImage {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 8px 10px 10px;
+  padding: 6px 8px 8px;
 }
 
 .planCardCompact .source {
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .planCardCompact .compactTitle {
-  margin: 4px 0 0;
-  font-size: 14px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   -webkit-line-clamp: 3;
 }
 
 .planCardCompact .compactMacros {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
+  font-size: 9.5px;
 }
 
 .planCardCompact .recipeQuickActions {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .planCardCompact .servingsPanel,
 .planCardCompact .planningPanel {
-  margin-top: 8px;
+  margin-top: 5px;
   border-top: 1px solid var(--line);
   border-right: 0;
-  padding: 8px 0 0;
+  padding: 5px 0 0;
 }
 
 .planCardCompact .planningPanel {
-  gap: 8px;
+  gap: 5px;
 }
 
 .planCardCompact .servingsControl {
-  margin-top: 8px;
+  margin-top: 3px;
 }
 
 .planCardCompact .servingsControl button,
 .planCardCompact .servingsControl input {
-  min-height: 32px;
+  min-height: 26px;
+}
+
+.planCardCompact .moveControl select {
+  min-height: 26px;
+  font-size: 12px;
+}
+
+.planCardCompact .removeButton {
+  min-height: 26px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .planCardCompact .moveControl,

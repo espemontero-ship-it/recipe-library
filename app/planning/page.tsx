@@ -25,7 +25,6 @@ import {
   formatPlanningWeekLabel,
   getPlanning,
   getPlanningWeekOptions,
-  getRecipeDefaultServings,
   getWeekStart,
   movePlanningItem,
   removePlanningItem,
@@ -46,10 +45,6 @@ type PlanningGroup = {
   label: string;
   items: PlannedRecipe[];
 };
-
-function formatServings(value: number) {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
 
 function formatWeekRange(weekStart: string) {
   const [year, month, day] = weekStart.split("-").map(Number);
@@ -540,10 +535,6 @@ function PlanningPageContent() {
                     </p>
                   )}
                   {group.items.map(({ recipe, plan: item }) => {
-                    const originalServings = getRecipeDefaultServings(recipe);
-                    const hasDetectedServings = Boolean(
-                      recipe.yield.servings || recipe.yield.servingsDisplay,
-                    );
                     const options = weekOptions.some(
                       (option) => option.weekStart === item.weekStart,
                     )
@@ -660,12 +651,7 @@ function PlanningPageContent() {
 
                             <div className={styles.servingsPanel}>
                               <div className={styles.controlLabel}>
-                                <span>Servings to cook</span>
-                                <small>
-                                  {hasDetectedServings
-                                    ? `Recipe originally serves ${formatServings(originalServings)}`
-                                    : "Not stated in the recipe · defaulted to 1"}
-                                </small>
+                                <span>Servings</span>
                               </div>
 
                               <div className={styles.servingsControl}>
@@ -699,10 +685,6 @@ function PlanningPageContent() {
 
                             <div className={styles.planningPanel}>
                               <label className={styles.moveControl}>
-                                <span>
-                                  <MoveRight aria-hidden="true" size={15} />
-                                  Move to
-                                </span>
                                 <select
                                   aria-label={`Move ${recipe.title} to another week`}
                                   onChange={(event) => {
@@ -751,12 +733,7 @@ function PlanningPageContent() {
                                   {item.includeInShopping && <Check aria-hidden="true" size={15} />}
                                 </span>
                                 <span>
-                                  <strong>Include in shopping list</strong>
-                                  <small>
-                                    {item.includeInShopping
-                                      ? "Its ingredients will be included"
-                                      : "Keep as an idea only"}
-                                  </small>
+                                  <strong>Shopping list</strong>
                                 </span>
                               </label>
 
@@ -765,7 +742,7 @@ function PlanningPageContent() {
                                 onClick={() => void removeItem(item)}
                                 type="button"
                               >
-                                Remove from planning
+                                Remove
                               </button>
                             </div>
                           </div>
