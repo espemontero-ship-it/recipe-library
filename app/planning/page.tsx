@@ -392,10 +392,6 @@ function PlanningPageContent() {
         <div>
           <p className={styles.eyebrow}>Weekend cooking plans</p>
           <h1>Planning</h1>
-          <p className={styles.intro}>
-            Recipes are added to this week by default. Adjust servings now and
-            move anything you postpone to a future week.
-          </p>
         </div>
 
         {!loading && !error && plannedRecipes.length > 0 && (

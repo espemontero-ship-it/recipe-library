@@ -9,9 +9,8 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 24px;
-  padding: 32px 0 20px;
+  padding: 24px 0 16px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -441,7 +440,7 @@
 .compactImage {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
   border: 0;
   border-bottom: 1px solid var(--line);
   padding: 0;
@@ -1036,5 +1035,11 @@ a.compactImage {
 
   .order {
     grid-row: 1 / 5;
+  }
+}
+
+@media (max-width: 1120px) {
+  .header {
+    flex-wrap: wrap;
   }
 }
